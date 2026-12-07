@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Play, Plus, Minus } from "@phosphor-icons/react";
 import { chapters, framePath } from "./project";
 import RevealHeading from "./RevealHeading";
+import DeferredImage from "./DeferredImage";
 
 export default function Process() {
   const [active, setActive] = useState(0);
@@ -27,7 +28,8 @@ export default function Process() {
             <div className="process-viewport">
               {chapters.map(({ title, still }, index) => (
                 <div className="process-still" key={still} data-active={active === index} aria-hidden={active !== index}>
-                  <img src={framePath(still)} alt={`Construction visualization — ${title.toLowerCase()}`} loading="lazy" />
+                  <DeferredImage src={framePath(still)} srcSet={`${framePath(still, true)} 768w, ${framePath(still)} 1280w`}
+                    sizes="(max-width: 799px) 100vw, 50vw" active={active === index} alt={`Construction visualization — ${title.toLowerCase()}`} />
                 </div>
               ))}
             </div>

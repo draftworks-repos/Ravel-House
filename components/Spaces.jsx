@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CaretDown, Check, MoonStars, SunDim } from "@phosphor-icons/react";
 import RevealHeading from "./RevealHeading";
 import { imageRoot } from "./project";
+import DeferredImage from "./DeferredImage";
 
 const scenes = [
   { title: "Street elevation", image: "wide", category: "Exterior" },
@@ -86,9 +87,9 @@ export default function Spaces() {
             {scenes.map(({ title, image }, sceneIndex) => [false, true].map((afterDark) => {
               const active = index === sceneIndex && night === afterDark;
               return (
-                <img key={`${image}-${afterDark}`} src={`${imageRoot}${image}-${afterDark ? "night" : "day"}.avif`}
+                <DeferredImage key={`${image}-${afterDark}`} src={`${imageRoot}${image}-${afterDark ? "night" : "day"}.avif`}
                   alt={`${title}, ${afterDark ? "after dark" : "in daylight"}`} aria-hidden={!active}
-                  data-active={active} loading={active ? "eager" : "lazy"} />
+                  data-active={active} active={active} />
               );
             }))}
             <button className="light-switch" type="button" role="switch" aria-label="After dark" aria-checked={night} onClick={() => setNight(!night)}>

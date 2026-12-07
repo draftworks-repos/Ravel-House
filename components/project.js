@@ -1,8 +1,9 @@
 export const imageRoot = "/new-image/";
 export const frameCount = 240;
 
-export function framePath(frame) {
-  return `/build-sequence/frame-${String(frame).padStart(4, "0")}.webp`;
+export function framePath(frame, mobile = false) {
+  const directory = mobile ? "build-sequence-mobile" : "build-sequence";
+  return `/${directory}/frame-${String(frame).padStart(4, "0")}.webp`;
 }
 
 export const chapters = [

@@ -18,7 +18,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const { origin, pathname } = new URL(request.url);
   const localImage = request.destination === "image"
-    && (pathname.startsWith("/new-image/") || pathname.startsWith("/build-sequence/"));
+    && (pathname.startsWith("/new-image/") || pathname.startsWith("/build-sequence/") || pathname.startsWith("/build-sequence-mobile/"));
   const localFont = request.destination === "font" && pathname.startsWith("/_next/static/media/");
   if (origin !== self.location.origin || request.method !== "GET" || (!localImage && !localFont)) return;
 

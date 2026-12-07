@@ -4,11 +4,12 @@ import { useRef, useState } from "react";
 import { ArrowsOut, Blueprint, X } from "@phosphor-icons/react";
 import RevealHeading from "./RevealHeading";
 import { imageRoot } from "./project";
+import DeferredImage from "./DeferredImage";
 
 const floors = [
-  { name: "Ground floor", file: "ground-floor.jpg", description: "The entrance leads into the main hall, with living and dining spaces arranged around the double-height opening." },
-  { name: "First floor", file: "first-floor.png", description: "Rooms sit around a central opening. The landing links them and looks back down into the hall." },
-  { name: "Roof", file: "roof.png", description: "The stair opens onto a planted roof terrace, with seating arranged around the central opening." },
+  { name: "Ground floor", file: "ground-floor.webp", description: "The entrance leads into the main hall, with living and dining spaces arranged around the double-height opening." },
+  { name: "First floor", file: "first-floor.webp", description: "Rooms sit around a central opening. The landing links them and looks back down into the hall." },
+  { name: "Roof", file: "roof.webp", description: "The stair opens onto a planted roof terrace, with seating arranged around the central opening." },
 ];
 
 function trackInspection(event) {
@@ -49,7 +50,7 @@ export default function Plans() {
               onPointerMove={trackInspection} onClick={() => dialog.current.showModal()}>
               {floors.map(({ name, file }, index) => (
                 <span className="plan-sheet" data-active={active === index} key={name}>
-                  <img src={imageRoot + file} alt="" loading="lazy" />
+                  <DeferredImage src={imageRoot + file} alt="" active={active === index} />
                 </span>
               ))}
               <span className="round-button plan-zoom" aria-hidden="true"><ArrowsOut size={21} /></span>
@@ -61,9 +62,10 @@ export default function Plans() {
       <dialog ref={dialog} className="plan-dialog" aria-labelledby="plan-dialog-title" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
         <div className="plan-dialog-inner">
           <div><h3 id="plan-dialog-title" className="display">{plan.name}</h3><button type="button" className="round-button" onClick={() => dialog.current.close()} aria-label="Close enlarged plan" autoFocus><X size={24} /></button></div>
-          <img src={src} alt={`Enlarged rendered plan of the ${plan.name.toLowerCase()}`} loading="lazy" />
+          <DeferredImage src={src} alt={`Enlarged rendered plan of the ${plan.name.toLowerCase()}`} />
         </div>
       </dialog>
     </section>
   );
 }
+

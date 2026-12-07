@@ -4,6 +4,7 @@ import { ArrowDownRight } from "@phosphor-icons/react";
 import { useEffect, useRef } from "react";
 import { imageRoot } from "./project";
 import RevealHeading from "./RevealHeading";
+import DeferredImage from "./DeferredImage";
 
 const details = [
   { title: "The brick base", image: "front-closeup-day.avif", caption: "Exterior / The threshold", description: "Brick gives the lower level texture and depth. A broad concrete frame makes the entry legible from the street." },
@@ -74,7 +75,7 @@ export default function Projects() {
           {details.map(({ title, image, caption, description }, index) => (
             <div className="card-track" key={title} style={{ "--index": index }}>
               <article className="detail-card">
-                <div className="detail-image"><img src={imageRoot + image} alt={title} loading="lazy" /></div>
+                <div className="detail-image"><DeferredImage src={imageRoot + image} alt={title} /></div>
                 <div className="detail-text">
                   <div className="detail-index"><span>0{index + 1} / 0{details.length}</span><ArrowDownRight size={23} weight="light" /></div>
                   <div><span className="small-label">{caption}</span><h3 className="display">{title}</h3><p>{description}</p></div>

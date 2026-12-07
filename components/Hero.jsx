@@ -13,6 +13,7 @@ import {
 import { chapters, frameCount, framePath, imageRoot } from "./project";
 import { focusScrollTarget, scrollToPosition } from "./scroll";
 import useAssetLoader from "./useAssetLoader";
+import { isMobileMedia, loadProjectAsset } from "./media";
 
 const expansion = 0.21;
 const playEnd = 0.94;
@@ -35,6 +36,11 @@ function setupFrames(canvas, backdrop, poster) {
   if (!context) return { show() {}, dispose() {} };
 
   const backdropContext = backdrop.getContext("2d", { alpha: false });
+  const mobile = isMobileMedia();
+  const limit = mobile ? 24 : 42;
+  const controller = new AbortController();
+  canvas.width = mobile ? 768 : 1280;
+  canvas.height = mobile ? 432 : 720;
 
   const cached = new Map();
   const loading = new Map();
@@ -59,11 +65,11 @@ function setupFrames(canvas, backdrop, poster) {
   }
 
   function prune() {
-    if (cached.size <= 42) return;
+    if (cached.size <= limit) return;
     const removable = [...cached.keys()]
       .filter((index) => !anchors.includes(index))
       .sort((a, b) => Math.abs(b - target) - Math.abs(a - target));
-    for (const index of removable.slice(0, cached.size - 42))
+    for (const index of removable.slice(0, cached.size - limit))
       cached.delete(index);
   }
 
@@ -86,23 +92,36 @@ function setupFrames(canvas, backdrop, poster) {
         failed.has(index)
       )
         continue;
-      const image = new Image();
-      image.decoding = "async";
-      loading.set(index, image);
-      image.onload = () => {
-        if (disposed) return;
-        loading.delete(index);
-        cached.set(index, image);
-        paint();
-        prune();
-        pump();
-      };
-      image.onerror = () => {
-        loading.delete(index);
-        failed.add(index);
-        pump();
-      };
-      image.src = framePath(index);
+      loading.set(index, null);
+      loadProjectAsset(framePath(index, mobile), { signal: controller.signal, priority: "high" })
+        .then((blob) => {
+          if (disposed) return;
+          const image = new Image();
+          const url = URL.createObjectURL(blob);
+          image.decoding = "async";
+          loading.set(index, { image, url });
+          image.onload = () => {
+            URL.revokeObjectURL(url);
+            if (disposed) return;
+            loading.delete(index);
+            cached.set(index, image);
+            paint();
+            prune();
+            pump();
+          };
+          image.onerror = () => {
+            URL.revokeObjectURL(url);
+            loading.delete(index);
+            failed.add(index);
+            pump();
+          };
+          image.src = url;
+        }).catch(() => {
+          if (disposed) return;
+          loading.delete(index);
+          failed.add(index);
+          pump();
+        });
     }
   }
 
@@ -115,9 +134,12 @@ function setupFrames(canvas, backdrop, poster) {
     },
     dispose() {
       disposed = true;
-      for (const image of loading.values()) {
-        image.onload = null;
-        image.onerror = null;
+      controller.abort();
+      for (const item of loading.values()) {
+        if (!item) continue;
+        item.image.onload = null;
+        item.image.onerror = null;
+        URL.revokeObjectURL(item.url);
       }
     },
   };
@@ -283,13 +305,16 @@ export default function Hero() {
       <span id="construction" className="construction-anchor" />
       <div className="hero-pin" ref={pin}>
         <div className="hero-intro" inert={watching && !reducedMotion}>
-          <img
+          <picture>
+            <source media="(max-width: 799px)" srcSet={imageRoot + "tri-mobile.webp"} />
+            <img
             ref={background}
             src={imageRoot + "tri.webp"}
             className="hero-bg"
             alt=""
             fetchPriority="high"
-          />
+            />
+          </picture>
           <div className="hero-shade" />
           <header className="hero-header shell">
             <a className="brand" href="#top">
@@ -361,12 +386,15 @@ export default function Hero() {
               height="90"
               aria-hidden="true"
             />
-            <img
+            <picture>
+              <source media="(max-width: 799px)" srcSet={framePath(1, true)} />
+              <img
               ref={poster}
               className="film-poster"
               src={framePath(1)}
               alt=""
-            />
+              />
+            </picture>
             <canvas
               className="film-canvas"
               ref={canvas}

@@ -858,7 +858,10 @@ summary {
   overflow-x: clip;
   width: min(100%, 2160px);
   margin-inline: auto;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease);
 }
+.elevation[data-assets-ready="true"] { opacity: 1; }
 .elevation-scene {
   --sky-extension: clamp(52px, 9vw, 172px);
   position: relative;

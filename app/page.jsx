@@ -11,18 +11,7 @@ import Plans from "@/components/Plans";
 import Process from "@/components/Process";
 import Faq from "@/components/Faq";
 import RevealHeading from "@/components/RevealHeading";
-import { imageRoot } from "@/components/project";
-
-function ElevationClouds({ edge }) {
-  return (
-    <div className={`elevation-clouds elevation-clouds--${edge}`} aria-hidden="true">
-      {edge === "bottom" && (
-        <img className="elevation-clouds-center" src={`${imageRoot}residence-cloud-top.webp`} alt="" loading="lazy" />
-      )}
-      <img src={`${imageRoot}residence-cloud-${edge}.webp`} alt="" loading="lazy" />
-    </div>
-  );
-}
+import ResidenceElevation from "@/components/ResidenceElevation";
 
 export default function Home() {
   return (
@@ -59,28 +48,7 @@ export default function Home() {
               </div>
             </div>
           </div>
-          <figure className="elevation">
-            <div className="elevation-scene" data-media-reveal>
-              <div className="elevation-extension" aria-hidden="true" />
-              <div className="elevation-photo">
-                <img
-                  className="elevation-sky"
-                  src={imageRoot + "outside-shot-lastframe.avif"}
-                  alt="Street elevation of Ravel House, with brick walls below and a timber-toned upper floor"
-                  loading="lazy"
-                />
-                <img
-                  className="elevation-cutout"
-                  src={imageRoot + "outside-shot-lastframe-png.webp"}
-                  alt=""
-                  loading="lazy"
-                />
-              </div>
-              <div className="elevation-title" aria-hidden="true">Ravel House</div>
-            </div>
-            <ElevationClouds edge="top" />
-            <ElevationClouds edge="bottom" />
-          </figure>
+          <ResidenceElevation />
           <div className="shell image-caption">
             <span>Street elevation</span>
             <span>Ravel House / Exterior</span>
