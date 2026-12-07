@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   FilmSlate,
   Plus,
+  WarningCircle,
 } from "@phosphor-icons/react";
 import { chapters, frameCount, framePath, imageRoot } from "./project";
 import { focusScrollTarget, scrollToPosition } from "./scroll";
@@ -173,7 +174,7 @@ export default function Hero() {
   const [chapter, setChapter] = useState(0);
   const [watching, setWatching] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const { loading, ready, progress, canContinue, dismiss } = useAssetLoader(background, poster);
+  const { loading, ready, progress, canContinue, slowNetwork, dismiss } = useAssetLoader(background, poster);
 
   useEffect(() => {
     const section = root.current;
@@ -300,6 +301,12 @@ export default function Hero() {
             <span aria-hidden="true">{progress}%</span>
           </div>
           {canContinue && <button type="button" className="loader-continue" onClick={dismiss}>Continue to site <ArrowRight size={15} /></button>}
+          {slowNetwork && (
+            <p className="loader-network-notice" role="status">
+              <WarningCircle size={19} weight="fill" aria-hidden="true" />
+              Your network is slow
+            </p>
+          )}
         </div>
       </div>
       <span id="construction" className="construction-anchor" />

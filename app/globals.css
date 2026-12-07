@@ -641,6 +641,21 @@ summary {
   background: #f4d6b7;
   color: var(--ink);
 }
+.loader-network-notice {
+  position: absolute;
+  top: calc(50% + 150px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 10px 15px;
+  border-radius: 999px;
+  background: #f6d568;
+  color: #33260d;
+  font: 600 0.78rem/1.3 var(--body);
+  animation: fade-in 0.3s var(--ease) both;
+}
+.loader-network-notice svg { flex: none; animation: none; }
 @keyframes aperture {
   from {
     transform: rotate(-95deg) scale(0.65);

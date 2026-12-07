@@ -9,12 +9,15 @@ export default function useAssetLoader(background, poster) {
   const [ready, setReady] = useState(false);
   const [canContinue, setCanContinue] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [slowNetwork, setSlowNetwork] = useState(false);
   const downloads = useRef(null);
+  const exited = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
     downloads.current = controller;
     let mounted = true;
+    exited.current = false;
     setLoading(true);
     resetPageImages();
 
@@ -43,19 +46,39 @@ export default function useAssetLoader(background, poster) {
 
     const essentials = Promise.allSettled([background.current.decode(), poster.current.decode()]);
     essentials.then(() => { if (mounted) setCanContinue(true); });
-    const releaseLoader = setTimeout(() => { if (mounted) setReady(true); }, mobile ? 6000 : 8000);
+    let noticeStarted = 0;
+    let noticeExit;
+    const slowNotice = setTimeout(() => {
+      if (!mounted || exited.current) return;
+      noticeStarted = performance.now();
+      setSlowNetwork(true);
+    }, mobile ? 4000 : 6000);
+
+    function finishLoader() {
+      if (!mounted || exited.current) return;
+      clearTimeout(slowNotice);
+      clearTimeout(releaseLoader);
+      const remaining = noticeStarted ? Math.max(0, 1600 - (performance.now() - noticeStarted)) : 0;
+      noticeExit = setTimeout(() => {
+        if (!mounted) return;
+        exited.current = true;
+        setReady(true);
+      }, remaining);
+    }
+
+    const releaseLoader = setTimeout(finishLoader, mobile ? 6000 : 8000);
     const warmup = Promise.all(Array.from({ length: mobile ? 4 : 6 }, download));
 
     Promise.allSettled([essentials, warmup]).then(() => {
-      if (!mounted) return;
-      clearTimeout(releaseLoader);
-      setReady(true);
+      finishLoader();
     });
 
     return () => {
       mounted = false;
       controller.abort();
       clearTimeout(releaseLoader);
+      clearTimeout(slowNotice);
+      clearTimeout(noticeExit);
     };
   }, [background, poster]);
 
@@ -71,5 +94,11 @@ export default function useAssetLoader(background, poster) {
     return () => clearTimeout(start);
   }, [ready]);
 
-  return { loading, progress, ready, canContinue, dismiss: () => setReady(true) };
+  return {
+    loading, progress, ready, canContinue, slowNetwork,
+    dismiss: () => {
+      exited.current = true;
+      setReady(true);
+    },
+  };
 }
